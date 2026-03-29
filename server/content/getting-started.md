@@ -42,4 +42,64 @@ After launch:
 
 ---
 
+## Code Examples
+
+Here are some integration snippets our team commonly uses:
+
+**JavaScript — API call example:**
+
+```javascript
+async function fetchPages() {
+  const response = await fetch('/api/pages');
+  const pages = await response.json();
+  console.log('Loaded pages:', pages.length);
+  return pages;
+}
+```
+
+**Python — data processing script:**
+
+```python
+import json
+import requests
+
+def get_pages(base_url):
+    response = requests.get(f"{base_url}/api/pages")
+    pages = response.json()
+    for page in pages:
+        print(f"  - {page['title']} ({page['slug']})")
+    return pages
+```
+
+**HTML — embedding the portal:**
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CMS Portal</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="/main.js"></script>
+  </body>
+</html>
+```
+
+**CSS — custom theme override:**
+
+```css
+:root {
+  --brand-color: #3399ff;
+  --sidebar-bg: #f5f5f5;
+  --content-bg: #ffffff;
+}
+
+.sidebar { background: var(--sidebar-bg); }
+.nav-item.active { color: var(--brand-color); }
+```
+
+---
+
 Ready to start? [Contact us](contact.md) today!
