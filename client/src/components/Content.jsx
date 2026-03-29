@@ -36,6 +36,7 @@ export default function Content({ page, loading, openCount }) {
 
   return (
     <main className="content" ref={scrollRef}>
+      <div className="content-sticky">
       <nav className="breadcrumb">
         <span className="breadcrumb-home">Knowledge Portal</span>
         <span className="breadcrumb-sep">/</span>
@@ -54,6 +55,7 @@ export default function Content({ page, loading, openCount }) {
         <div className="meta-progress-track">
           <div className="meta-progress-fill" style={{ width: `${progress}%` }} />
         </div>
+      </div>
       </div>
 
       <article
