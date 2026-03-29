@@ -3,6 +3,12 @@ import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import Content from './components/Content';
 
+const OPENS_KEY = 'cms_open_counts';
+
+function getOpenCounts() {
+  try { return JSON.parse(localStorage.getItem(OPENS_KEY)) || {}; } catch { return {}; }
+}
+
 export default function App() {
   const [allPages, setAllPages] = useState([]);
   const [search, setSearch] = useState('');
@@ -10,6 +16,7 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [pageCache, setPageCache] = useState({});
+  const [openCounts, setOpenCounts] = useState(getOpenCounts);
 
   useEffect(() => {
     fetch('/api/pages')
@@ -23,6 +30,12 @@ export default function App() {
 
   function loadPage(slug) {
     setActiveSlug(slug);
+
+    const counts = getOpenCounts();
+    counts[slug] = (counts[slug] || 0) + 1;
+    localStorage.setItem(OPENS_KEY, JSON.stringify(counts));
+    setOpenCounts({ ...counts });
+
     if (pageCache[slug]) {
       setCurrentPage(pageCache[slug]);
       return;
@@ -58,7 +71,11 @@ export default function App() {
           search={search}
           onSearch={setSearch}
         />
-        <Content page={currentPage} loading={loading} />
+        <Content
+          page={currentPage}
+          loading={loading}
+          openCount={activeSlug ? (openCounts[activeSlug] || 1) : 0}
+        />
       </div>
     </div>
   );

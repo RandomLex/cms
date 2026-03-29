@@ -31,7 +31,17 @@ app.get('/api/pages/:slug', (req, res) => {
   const markdown = fs.readFileSync(filePath, 'utf8');
   const html = marked(markdown);
   const plainText = markdown.replace(/[#*`\[\]()>-]/g, ' ');
-  res.json({ slug: req.params.slug, title: extractTitle(markdown), html, plainText });
+  const wordCount = plainText.trim().split(/\s+/).filter(Boolean).length;
+  const stat = fs.statSync(filePath);
+  const createdAt = stat.birthtime > stat.mtime ? stat.mtime : stat.birthtime;
+  res.json({
+    slug: req.params.slug,
+    title: extractTitle(markdown),
+    html,
+    plainText,
+    wordCount,
+    createdAt,
+  });
 });
 
 app.listen(3001, () => console.log('Server running at http://localhost:3001'));
