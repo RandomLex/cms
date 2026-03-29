@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import Content from './components/Content';
 
@@ -47,15 +48,18 @@ export default function App() {
       });
 
   return (
-    <div className="layout">
-      <Sidebar
-        pages={filteredPages}
-        activeSlug={activeSlug}
-        onSelect={loadPage}
-        search={search}
-        onSearch={setSearch}
-      />
-      <Content page={currentPage} loading={loading} />
+    <div className="app">
+      <Header />
+      <div className="layout">
+        <Sidebar
+          pages={filteredPages}
+          activeSlug={activeSlug}
+          onSelect={loadPage}
+          search={search}
+          onSearch={setSearch}
+        />
+        <Content page={currentPage} loading={loading} />
+      </div>
     </div>
   );
 }

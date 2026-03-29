@@ -3,11 +3,11 @@ import SearchBar from './SearchBar';
 export default function Sidebar({ pages, activeSlug, onSelect, search, onSearch }) {
   return (
     <aside className="sidebar">
-      <div className="sidebar-header">
-        <h1 className="sidebar-title">CMS Portal</h1>
+      <div className="sidebar-search">
         <SearchBar value={search} onChange={onSearch} />
       </div>
       <nav className="sidebar-nav">
+        <p className="sidebar-section-label">Pages</p>
         {pages.length === 0 && <p className="no-results">No pages found.</p>}
         {pages.map(page => (
           <button
