@@ -19,7 +19,7 @@ function readingTime(wordCount) {
   return `~${mins} min read`;
 }
 
-export default function Content({ page, loading, openCount }) {
+export default function Content({ page, loading, openCount, onActiveHeading }) {
   const scrollRef = useRef(null);
   const [progress, setProgress] = useState(0);
 
@@ -41,7 +41,6 @@ export default function Content({ page, loading, openCount }) {
   useEffect(() => {
     if (!page) return;
     Prism.highlightAll();
-
     const pres = document.querySelectorAll('.prose pre');
     pres.forEach(pre => {
       if (pre.querySelector('.copy-btn')) return;
@@ -62,6 +61,52 @@ export default function Content({ page, loading, openCount }) {
       pre.appendChild(btn);
     });
   }, [page]);
+
+  // Track active heading: IntersectionObserver + bottom-of-page fallback
+  useEffect(() => {
+    if (!page || !onActiveHeading) return;
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const getHeadings = () => [...el.querySelectorAll('.prose h2, .prose h3')];
+
+    // Bottom-of-page fallback: highlight the last heading visible on screen
+    function onScroll() {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+      const atBottom = scrollHeight - scrollTop - clientHeight < 50;
+      if (!atBottom) return;
+
+      const containerRect = el.getBoundingClientRect();
+      const headings = getHeadings();
+      let lastVisible = null;
+      for (const h of headings) {
+        const rect = h.getBoundingClientRect();
+        if (rect.top >= containerRect.top && rect.top <= containerRect.bottom) {
+          lastVisible = h;
+        }
+      }
+      if (lastVisible) onActiveHeading(lastVisible.id);
+    }
+
+    // IntersectionObserver for normal scrolling
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = entries.filter(e => e.isIntersecting);
+        if (visible.length > 0) {
+          visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          onActiveHeading(visible[0].target.id);
+        }
+      },
+      { root: el, rootMargin: '-10% 0px -70% 0px', threshold: 0 }
+    );
+
+    getHeadings().forEach(h => observer.observe(h));
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener('scroll', onScroll);
+    };
+  }, [page, onActiveHeading]);
 
   if (loading) {
     return <main className="content" ref={scrollRef}><p className="loading">Loading...</p></main>;

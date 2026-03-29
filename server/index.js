@@ -13,6 +13,28 @@ function extractTitle(markdown) {
   return match ? match[1].trim() : 'Untitled';
 }
 
+function slugify(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function extractHeadings(markdown) {
+  const headings = [];
+  const regex = /^(#{2,3})\s+(.+)$/gm;
+  let match;
+  while ((match = regex.exec(markdown)) !== null) {
+    headings.push({ level: match[1].length, text: match[2].trim(), id: slugify(match[2].trim()) });
+  }
+  return headings;
+}
+
+// Custom renderer adds IDs to h2/h3
+const renderer = new marked.Renderer();
+renderer.heading = function ({ text, depth }) {
+  const id = slugify(text);
+  return `<h${depth} id="${id}">${text}</h${depth}>\n`;
+};
+marked.use({ renderer });
+
 app.get('/api/pages', (req, res) => {
   const files = fs.readdirSync(CONTENT_DIR).filter(f => f.endsWith('.md'));
   const pages = files.map(file => {
@@ -41,6 +63,7 @@ app.get('/api/pages/:slug', (req, res) => {
     plainText,
     wordCount,
     createdAt,
+    headings: extractHeadings(markdown),
   });
 });
 

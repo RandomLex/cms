@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import Content from './components/Content';
+import TableOfContents from './components/TableOfContents';
 
 const OPENS_KEY = 'cms_open_counts';
 
@@ -17,6 +18,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [pageCache, setPageCache] = useState({});
   const [openCounts, setOpenCounts] = useState(getOpenCounts);
+  const [activeHeadingId, setActiveHeadingId] = useState(null);
 
   useEffect(() => {
     fetch('/api/pages')
@@ -30,6 +32,7 @@ export default function App() {
 
   function loadPage(slug) {
     setActiveSlug(slug);
+    setActiveHeadingId(null);
 
     const counts = getOpenCounts();
     counts[slug] = (counts[slug] || 0) + 1;
@@ -75,6 +78,11 @@ export default function App() {
           page={currentPage}
           loading={loading}
           openCount={activeSlug ? (openCounts[activeSlug] || 1) : 0}
+          onActiveHeading={setActiveHeadingId}
+        />
+        <TableOfContents
+          headings={currentPage?.headings}
+          activeId={activeHeadingId}
         />
       </div>
     </div>
